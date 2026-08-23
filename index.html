@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="description"
+        content="Neon Pulse - A cyberpunk rhythm arcade game built with vanilla HTML, CSS, and JavaScript. Four-lane rhythm gameplay with Web Audio API, Canvas particles, progression system, achievements, and unlockable themes."
+    >
+    <meta
+        name="theme-color"
+        content="#0a0a1a"
+    >
+
+    <title>Neon Pulse — Cyberpunk Rhythm Arcade</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ============================================================
+         APPLICATION WRAPPER
+         All screens and effects are contained within this wrapper.
+         ============================================================ -->
+    <div id="app" class="app">
+
+        <!-- ========================================================
+             BACKGROUND EFFECTS LAYER
+             Pure CSS animated elements.
+             JavaScript only controls state via body classes.
+             ======================================================== -->
+        <div
+            id="background-effects"
+            class="background-effects"
+            aria-hidden="true"
+        >
+            <div class="cyber-grid"></div>
+            <div class="ambient-glow ambient-glow-pink"></div>
+            <div class="ambient-glow ambient-glow-blue"></div>
+            <div class="ambient-glow ambient-glow-purple"></div>
+            <div class="ambient-glow ambient-glow-green"></div>
+        </div>
+
+
+        <!-- ========================================================
+             PARTICLE CANVAS
+             JavaScript uses this canvas for all particle effects:
+             - Hit particles
+             - Perfect hit explosions
+             - Miss particles
+             - Level up bursts
+             - Victory celebrations
+             ======================================================== -->
+        <canvas
+            id="particles"
+            class="particles-canvas"
+            aria-hidden="true"
+        ></canvas>
+
+
+        <!-- ========================================================
+             SCREEN FLASH EFFECT
+             Full-screen flash for perfect/good/miss feedback.
+             ======================================================== -->
+        <div
+            id="screen-flash"
+            class="screen-flash"
+            aria-hidden="true"
+        ></div>
+
+
+        <!-- ========================================================
+             SCREEN SHAKE LAYER
+             Applied to game screen during miss events.
+             ======================================================== -->
+        <div
+            id="screen-shake-layer"
+            class="screen-shake-layer"
+            aria-hidden="true"
+        ></div>
+
+
+        <!-- ========================================================
+             SCREEN: MAIN MENU
+             ======================================================== -->
+        <section
+            id="main-menu"
+            class="screen screen-menu screen-active"
+            aria-labelledby="game-title"
+        >
+
+            <header class="menu-header">
+
+                <div class="brand-mark" aria-hidden="true">
+                    <span class="brand-symbol">◈</span>
+                </div>
+
+                <div class="brand-copy">
+                    <p class="brand-kicker">CYBER RHYTHM // ARCADE</p>
+
+                    <h1 id="game-title" class="game-title">
+                        NEON <span>PULSE</span>
+                    </h1>
+
+                    <p class="game-subtitle">
+                        Sync. Strike. Survive.
+                    </p>
+                </div>
+
+            </header>
+
+
+            <!-- Floating decorative logo -->
+            <div
+                id="menu-logo"
+                class="floating-logo"
+                aria-hidden="true"
+            >
+                <span>⚡</span>
+            </div>
+
+
+            <!-- Main Menu Content -->
+            <main class="menu-content">
+
+                <div class="menu-panel">
+
+                    <div class="menu-panel-header">
+                        <span class="panel-status-dot"></span>
+                        <span class="panel-status-text">SYSTEM ONLINE</span>
+                    </div>
+
+
+                    <!-- Difficulty Selection -->
+                    <section
+                        id="difficulty-section"
+                        class="difficulty-section"
+                        aria-labelledby="difficulty-title"
+                    >
+
+                        <h2 id="difficulty-title" class="section-title">
+                            SELECT DIFFICULTY
+                        </h2>
+
+                        <div
+                            id="difficulty-options"
+                            class="difficulty-options"
+                            role="group"
+                            aria-label="Game difficulty"
+                        >
+
+                            <button
+                                id="difficulty-easy"
+                                class="difficulty-button difficulty-button-easy"
+                                type="button"
+                                data-difficulty="easy"
+                                aria-pressed="false"
+                                aria-label="Easy difficulty - 5 lives, slower notes, perfect for beginners"
+                            >
+                                <span class="difficulty-key">01</span>
+                                <span class="difficulty-name">EASY</span>
+                                <span class="difficulty-description">
+                                    Smooth Entry
+                                </span>
+                            </button>
+
+
+                            <button
+                                id="difficulty-medium"
+                                class="difficulty-button difficulty-button-medium is-selected"
+                                type="button"
+                                data-difficulty="medium"
+                                aria-pressed="true"
+                                aria-label="Medium difficulty - normal note spawn rate"
+                            >
+                                <span class="difficulty-key">02</span>
+                                <span class="difficulty-name">MEDIUM</span>
+                                <span class="difficulty-description">
+                                    Pulse Runner
+                                </span>
+                            </button>
+
+
+                            <button
+                                id="difficulty-hard"
+                                class="difficulty-button difficulty-button-hard"
+                                type="button"
+                                data-difficulty="hard"
+                                aria-pressed="false"
+                                aria-label="Hard difficulty - faster note spawn rate"
+                            >
+                                <span class="difficulty-key">03</span>
+                                <span class="difficulty-name">HARD</span>
+                                <span class="difficulty-description">
+                                    Neon Overdrive
+                                </span>
+                            </button>
+
+
+                            <button
+                                id="difficulty-insane"
+                                class="difficulty-button difficulty-button-insane"
+                                type="button"
+                                data-difficulty="insane"
+                                aria-pressed="false"
+                                aria-label="Insane difficulty - extreme note spawn rate, only for the brave"
+                            >
+                                <span class="difficulty-key">04</span>
+                                <span class="difficulty-name">INSANE</span>
+                                <span class="difficulty-description">
+                                    Synth Apocalypse
+                                </span>
+                            </button>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- Start Game -->
+                    <button
+                        id="start-game"
+                        class="primary-button start-game-button"
+                        type="button"
+                    >
+                        <span class="button-icon" aria-hidden="true">▶</span>
+                        <span class="button-text">START GAME</span>
+                        <span class="button-arrow" aria-hidden="true">→</span>
+                    </button>
+
+
+                    <!-- Secondary Menu Controls -->
+                    <div class="menu-actions">
+
+                        <button
+                            id="practice-mode"
+                            class="secondary-button practice-mode-button"
+                            type="button"
+                            aria-label="Start practice mode - no game over, reduced XP"
+                        >
+                            <span aria-hidden="true">🎯</span>
+                            PRACTICE MODE
+                        </button>
+
+                        <button
+                            id="how-to-play"
+                            class="secondary-button"
+                            type="button"
+                            aria-label="Open How To Play instructions"
+                        >
+                            <span aria-hidden="true">?</span>
+                            HOW TO PLAY
+                        </button>
+
+                        <button
+                            id="menu-mute"
+                            class="secondary-button mute-button"
+                            type="button"
+                            aria-pressed="false"
+                            aria-label="Toggle sound on or off"
+                        >
+                            <span
+                                id="menu-mute-icon"
+                                aria-hidden="true"
+                            >🔊</span>
+
+                            <span id="menu-mute-label">
+                                SOUND ON
+                            </span>
+                        </button>
+
+                        <button
+                            id="achievements-toggle"
+                            class="secondary-button"
+                            type="button"
+                            aria-label="View achievements"
+                        >
+                            <span aria-hidden="true">🏆</span>
+                            ACHIEVEMENTS
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ====================================================
+                     PLAYER INFORMATION PANEL
+                     ==================================================== -->
+                <aside
+                    id="player-panel"
+                    class="player-panel"
+                    aria-label="Player information"
+                >
+
+                    <div class="player-panel-header">
+                        <span>PLAYER PROFILE</span>
+                        <span class="player-status">ONLINE</span>
+                    </div>
+
+
+                    <!-- Level -->
+                    <div class="player-level">
+
+                        <div class="player-level-top">
+                            <span class="player-level-label">
+                                LEVEL
+                            </span>
+
+                            <strong id="player-level">
+                                1
+                            </strong>
+
+                        </div>
+
+
+                        <div
+                            class="xp-bar"
+                            role="progressbar"
+                            aria-label="Experience progress"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="0"
+                        >
+                            <div
+                                id="xp-fill"
+                                class="xp-fill"
+                            ></div>
+                        </div>
+
+
+                        <div class="xp-info">
+                            <span id="xp-current">0 XP</span>
+                            <span id="xp-next">100 XP</span>
+                        </div>
+
+                    </div>
+
+
+                    <!-- High Score -->
+                    <div class="high-score-panel">
+
+                        <div class="stat-label">
+                            HIGH SCORE
+                        </div>
+
+                        <div
+                            id="menu-high-score"
+                            class="high-score-value"
+                        >
+                            0
+                        </div>
+
+                        <div
+                            id="menu-high-score-difficulty"
+                            class="high-score-difficulty"
+                        >
+                            MEDIUM
+                        </div>
+
+                    </div>
+
+
+                    <!-- Statistics -->
+                    <div class="stats-panel">
+
+                        <div class="stat-label">
+                            STATISTICS
+                        </div>
+
+                        <div class="stats-grid">
+
+                            <div class="stat-item">
+                                <span class="stat-item-label">GAMES</span>
+                                <strong id="stat-games">0</strong>
+                            </div>
+
+                            <div class="stat-item">
+                                <span class="stat-item-label">WINS</span>
+                                <strong id="stat-wins">0</strong>
+                            </div>
+
+                            <div class="stat-item">
+                                <span class="stat-item-label">BEST COMBO</span>
+                                <strong id="stat-best-combo">0</strong>
+                            </div>
+
+                            <div class="stat-item">
+                                <span class="stat-item-label">BEST ACCURACY</span>
+                                <strong id="stat-best-accuracy">0%</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Theme Selection -->
+                    <div class="theme-panel">
+
+                        <div class="stat-label">
+                            NEON THEME
+                        </div>
+
+                        <div
+                            id="theme-options"
+                            class="theme-options"
+                            role="group"
+                            aria-label="Available visual themes"
+                        >
+
+                            <button
+                                id="theme-default"
+                                class="theme-button theme-button-default is-selected"
+                                type="button"
+                                data-theme="default"
+                                aria-label="Default neon theme"
+                                aria-pressed="true"
+                            >
+                                <span class="theme-color-preview"></span>
+                                <span class="theme-name">DEFAULT</span>
+                                <span class="theme-lock" aria-hidden="true">✓</span>
+                            </button>
+
+
+                            <button
+                                id="theme-cyan"
+                                class="theme-button theme-button-cyan"
+                                type="button"
+                                data-theme="cyan"
+                                aria-label="Cyan theme - unlock at level 2"
+                                aria-pressed="false"
+                                disabled
+                            >
+                                <span class="theme-color-preview"></span>
+                                <span class="theme-name">CYAN</span>
+                                <span class="theme-lock" aria-hidden="true">🔒</span>
+                            </button>
+
+
+                            <button
+                                id="theme-magenta"
+                                class="theme-button theme-button-magenta"
+                                type="button"
+                                data-theme="magenta"
+                                aria-label="Magenta theme - unlock at level 3"
+                                aria-pressed="false"
+                                disabled
+                            >
+                                <span class="theme-color-preview"></span>
+                                <span class="theme-name">MAGENTA</span>
+                                <span class="theme-lock" aria-hidden="true">🔒</span>
+                            </button>
+
+
+                            <button
+                                id="theme-gold"
+                                class="theme-button theme-button-gold"
+                                type="button"
+                                data-theme="gold"
+                                aria-label="Gold theme - unlock at level 5"
+                                aria-pressed="false"
+                                disabled
+                            >
+                                <span class="theme-color-preview"></span>
+                                <span class="theme-name">GOLD</span>
+                                <span class="theme-lock" aria-hidden="true">🔒</span>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </aside>
+
+            </main>
+
+
+            <!-- Menu Footer -->
+            <footer class="menu-footer">
+
+                <span>NEON PULSE // v2.0</span>
+
+                <span class="footer-divider">•</span>
+
+                <span>VANILLA HTML // CSS // JS</span>
+
+                <span class="footer-divider">•</span>
+
+                <span>READY</span>
+
+            </footer>
+
+        </section>
+
+
+        <!-- ========================================================
+             SCREEN: GAME
+             ======================================================== -->
+        <section
+            id="game-screen"
+            class="screen screen-game"
+            aria-label="Neon Pulse gameplay"
+            hidden
+        >
+
+            <!-- Game Header -->
+            <header class="game-header">
+
+                <div class="game-brand">
+                    <button
+                        id="quit-game"
+                        class="icon-button"
+                        type="button"
+                        aria-label="Quit game and return to menu"
+                        title="Quit to Menu (Esc)"
+                    >
+                        <span aria-hidden="true">←</span>
+                    </button>
+
+                    <div class="game-brand-text">
+                        <span class="game-brand-title">NEON PULSE</span>
+                        <span
+                            id="game-difficulty-label"
+                            class="game-difficulty-label"
+                        >
+                            MEDIUM
+                        </span>
+                    </div>
+                </div>
+
+
+                <!-- Game Statistics -->
+                <div
+                    id="game-stats"
+                    class="game-stats"
+                    aria-label="Current game statistics"
+                >
+
+                    <div class="game-stat">
+                        <span class="game-stat-label">SCORE</span>
+                        <strong id="score">0</strong>
+                    </div>
+
+                    <div class="game-stat">
+                        <span class="game-stat-label">COMBO</span>
+                        <strong id="combo">0</strong>
+                    </div>
+
+                    <div class="game-stat">
+                        <span class="game-stat-label">MULTIPLIER</span>
+                        <strong id="multiplier">x1</strong>
+                    </div>
+
+                    <div class="game-stat">
+                        <span class="game-stat-label">TIME</span>
+                        <strong id="timer">00:00</strong>
+                    </div>
+
+                    <div class="game-stat game-stat-lives">
+                        <span class="game-stat-label">LIVES</span>
+
+                        <div
+                            id="lives"
+                            class="lives"
+                            aria-label="3 lives remaining"
+                        >
+                            <span
+                                id="life-1"
+                                class="life life-active"
+                                aria-hidden="true"
+                            >♥</span>
+
+                            <span
+                                id="life-2"
+                                class="life life-active"
+                                aria-hidden="true"
+                            >♥</span>
+
+                            <span
+                                id="life-3"
+                                class="life life-active"
+                                aria-hidden="true"
+                            >♥</span>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- Game Controls -->
+                <div class="game-controls">
+
+                    <button
+                        id="game-mute"
+                        class="icon-button"
+                        type="button"
+                        aria-label="Mute sound"
+                        aria-pressed="false"
+                        title="Mute (M)"
+                    >
+                        <span
+                            id="game-mute-icon"
+                            aria-hidden="true"
+                        >🔊</span>
+                    </button>
+
+                    <button
+                        id="pause-game"
+                        class="icon-button"
+                        type="button"
+                        aria-label="Pause game"
+                        title="Pause (Space)"
+                    >
+                        <span aria-hidden="true">Ⅱ</span>
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- Progress Bar -->
+            <div
+                id="progress-container"
+                class="progress-container"
+                aria-label="Game progress"
+            >
+
+                <div class="progress-track">
+
+                    <div
+                        id="progress-bar"
+                        class="progress-bar"
+                        role="progressbar"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0"
+                    ></div>
+
+                </div>
+
+                <div class="progress-labels">
+                    <span>START</span>
+                    <span id="progress-percentage">0%</span>
+                    <span>FINISH</span>
+                </div>
+
+            </div>
+
+
+            <!-- Main Gameplay Area -->
+            <main
+                id="game-area"
+                class="game-area"
+            >
+
+                <!-- Left side decorative indicator -->
+                <aside
+                    id="left-game-indicator"
+                    class="game-side-indicator"
+                    aria-hidden="true"
+                >
+                    <span class="indicator-line"></span>
+                    <span class="indicator-text">SYNC</span>
+                    <span class="indicator-line"></span>
+                </aside>
+
+
+                <!-- Four Lane Rhythm Board -->
+                <section
+                    id="game-board"
+                    class="game-board"
+                    aria-label="Four lane rhythm board"
+                >
+
+                    <!-- Lane 1 -->
+                    <div
+                        id="lane-1"
+                        class="rhythm-lane"
+                        data-lane="0"
+                        data-key="a"
+                    >
+
+                        <div class="lane-header">
+                            <span class="lane-number">01</span>
+                            <span class="lane-key">A</span>
+                        </div>
+
+                        <div
+                            id="note-container-1"
+                            class="note-container"
+                            aria-hidden="true"
+                        ></div>
+
+                        <div
+                            id="hit-zone-1"
+                            class="hit-zone"
+                            data-lane="0"
+                        >
+                            <span class="hit-zone-key">A</span>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Lane 2 -->
+                    <div
+                        id="lane-2"
+                        class="rhythm-lane"
+                        data-lane="1"
+                        data-key="s"
+                    >
+
+                        <div class="lane-header">
+                            <span class="lane-number">02</span>
+                            <span class="lane-key">S</span>
+                        </div>
+
+                        <div
+                            id="note-container-2"
+                            class="note-container"
+                            aria-hidden="true"
+                        ></div>
+
+                        <div
+                            id="hit-zone-2"
+                            class="hit-zone"
+                            data-lane="1"
+                        >
+                            <span class="hit-zone-key">S</span>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Lane 3 -->
+                    <div
+                        id="lane-3"
+                        class="rhythm-lane"
+                        data-lane="2"
+                        data-key="d"
+                    >
+
+                        <div class="lane-header">
+                            <span class="lane-number">03</span>
+                            <span class="lane-key">D</span>
+                        </div>
+
+                        <div
+                            id="note-container-3"
+                            class="note-container"
+                            aria-hidden="true"
+                        ></div>
+
+                        <div
+                            id="hit-zone-3"
+                            class="hit-zone"
+                            data-lane="2"
+                        >
+                            <span class="hit-zone-key">D</span>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Lane 4 -->
+                    <div
+                        id="lane-4"
+                        class="rhythm-lane"
+                        data-lane="3"
+                        data-key="f"
+                    >
+
+                        <div class="lane-header">
+                            <span class="lane-number">04</span>
+                            <span class="lane-key">F</span>
+                        </div>
+
+                        <div
+                            id="note-container-4"
+                            class="note-container"
+                            aria-hidden="true"
+                        ></div>
+
+                        <div
+                            id="hit-zone-4"
+                            class="hit-zone"
+                            data-lane="3"
+                        >
+                            <span class="hit-zone-key">F</span>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- Right side decorative indicator -->
+                <aside
+                    id="right-game-indicator"
+                    class="game-side-indicator"
+                    aria-hidden="true"
+                >
+                    <span class="indicator-line"></span>
+                    <span class="indicator-text">PULSE</span>
+                    <span class="indicator-line"></span>
+                </aside>
+
+            </main>
+
+
+            <!-- Touch Controls -->
+            <section
+                id="touch-controls"
+                class="touch-controls"
+                aria-label="Touch lane controls"
+            >
+
+                <button
+                    id="touch-lane-1"
+                    class="touch-lane-button"
+                    type="button"
+                    data-lane="0"
+                    aria-label="Lane 1 touch control"
+                >
+                    A
+                </button>
+
+                <button
+                    id="touch-lane-2"
+                    class="touch-lane-button"
+                    type="button"
+                    data-lane="1"
+                    aria-label="Lane 2 touch control"
+                >
+                    S
+                </button>
+
+                <button
+                    id="touch-lane-3"
+                    class="touch-lane-button"
+                    type="button"
+                    data-lane="2"
+                    aria-label="Lane 3 touch control"
+                >
+                    D
+                </button>
+
+                <button
+                    id="touch-lane-4"
+                    class="touch-lane-button"
+                    type="button"
+                    data-lane="3"
+                    aria-label="Lane 4 touch control"
+                >
+                    F
+                </button>
+
+            </section>
+
+
+            <!-- Combo Fire Trail -->
+            <div
+                id="combo-fire-trail"
+                class="combo-fire-trail"
+                aria-hidden="true"
+            >
+                <span class="fire-particle fire-particle-1"></span>
+                <span class="fire-particle fire-particle-2"></span>
+                <span class="fire-particle fire-particle-3"></span>
+                <span class="fire-particle fire-particle-4"></span>
+                <span class="fire-particle fire-particle-5"></span>
+                <span class="fire-particle fire-particle-6"></span>
+            </div>
+
+
+            <!-- Hit Feedback Text -->
+            <div
+                id="hit-feedback"
+                class="hit-feedback"
+                aria-live="polite"
+                aria-atomic="true"
+            >
+                <span
+                    id="hit-feedback-text"
+                    class="hit-feedback-text"
+                ></span>
+            </div>
+
+
+            <!-- Combo Milestone Notification -->
+            <div
+                id="combo-milestone"
+                class="combo-milestone"
+                aria-live="polite"
+                aria-atomic="true"
+            >
+                <span
+                    id="combo-milestone-text"
+                    class="combo-milestone-text"
+                ></span>
+            </div>
+
+
+            <!-- Game Footer -->
+            <footer class="game-footer">
+
+                <div class="control-hints">
+                    <span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> HIT</span>
+                    <span><kbd>SPACE</kbd> PAUSE</span>
+                    <span><kbd>M</kbd> MUTE</span>
+                    <span><kbd>R</kbd> RESTART</span>
+                    <span><kbd>ESC</kbd> MENU</span>
+                </div>
+
+                <div
+                    id="accuracy-display"
+                    class="accuracy-display"
+                >
+                    ACCURACY: <span id="accuracy">0%</span>
+                </div>
+
+            </footer>
+
+        </section>
+
+
+        <!-- ========================================================
+             SCREEN: PAUSE
+             ======================================================== -->
+        <section
+            id="pause-screen"
+            class="screen overlay-screen pause-overlay"
+            aria-labelledby="pause-title"
+            role="dialog"
+            aria-modal="true"
+            hidden
+        >
+
+            <div class="overlay-panel">
+
+                <div class="overlay-icon" aria-hidden="true">
+                    Ⅱ
+                </div>
+
+                <p class="overlay-kicker">SYSTEM PAUSED</p>
+
+                <h2 id="pause-title">
+                    GAME PAUSED
+                </h2>
+
+                <p class="overlay-description">
+                    The pulse has been frozen.
+                    Resume when you're ready.
+                </p>
+
+
+                <div class="overlay-actions">
+
+                    <button
+                        id="resume-game"
+                        class="primary-button"
+                        type="button"
+                        aria-label="Resume game"
+                    >
+                        <span aria-hidden="true">▶</span>
+                        RESUME
+                    </button>
+
+                    <button
+                        id="restart-game"
+                        class="secondary-button"
+                        type="button"
+                        aria-label="Restart game"
+                    >
+                        ↻ RESTART
+                    </button>
+
+                    <button
+                        id="skip-tutorial"
+                        class="secondary-button"
+                        type="button"
+                        aria-label="Skip tutorial"
+                        hidden
+                    >
+                        ⏭ SKIP TUTORIAL
+                    </button>
+
+                    <button
+                        id="pause-quit"
+                        class="secondary-button danger-button"
+                        type="button"
+                        aria-label="Quit to main menu"
+                    >
+                        ← BACK TO MENU
+                    </button>
+
+                </div>
+
+                <div class="pause-hint">
+                    Press <kbd>SPACE</kbd> to resume
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ========================================================
+             SCREEN: HOW TO PLAY MODAL
+             ======================================================== -->
+        <section
+            id="how-to-play-modal"
+            class="modal-screen"
+            aria-labelledby="how-to-play-title"
+            hidden
+        >
+
+            <div
+                class="modal-panel how-to-play-panel"
+                role="dialog"
+                aria-modal="true"
+            >
+
+                <button
+                    id="close-how-to-play"
+                    class="modal-close"
+                    type="button"
+                    aria-label="Close How To Play"
+                >
+                    ×
+                </button>
+
+                <p class="modal-kicker">NEON PULSE // TRAINING</p>
+
+                <h2 id="how-to-play-title">
+                    HOW TO PLAY
+                </h2>
+
+
+                <div class="instructions-grid">
+
+                    <article class="instruction-card">
+                        <span class="instruction-number">01</span>
+                        <span class="instruction-icon">🎯</span>
+                        <h3>WATCH THE LANES</h3>
+                        <p>
+                            Notes fall through four neon lanes toward
+                            the glowing hit zone.
+                        </p>
+                    </article>
+
+
+                    <article class="instruction-card">
+                        <span class="instruction-number">02</span>
+                        <span class="instruction-icon">⌨</span>
+                        <h3>HIT THE KEYS</h3>
+                        <p>
+                            Press A, S, D, or F when a note reaches
+                            its matching lane.
+                        </p>
+                    </article>
+
+
+                    <article class="instruction-card">
+                        <span class="instruction-number">03</span>
+                        <span class="instruction-icon">⚡</span>
+                        <h3>CHASE COMBOS</h3>
+                        <p>
+                            Chain successful hits together to increase
+                            your score multiplier.
+                        </p>
+                    </article>
+
+
+                    <article class="instruction-card">
+                        <span class="instruction-number">04</span>
+                        <span class="instruction-icon">♥</span>
+                        <h3>SAVE YOUR LIVES</h3>
+                        <p>
+                            Missed notes cost a life and reset your combo.
+                            Three misses end the run.
+                        </p>
+                    </article>
+
+
+                    <article class="instruction-card">
+                        <span class="instruction-number">05</span>
+                        <span class="instruction-icon">📱</span>
+                        <h3>TOUCH SUPPORT</h3>
+                        <p>
+                            On mobile devices, tap the touch buttons
+                            below the game board to hit notes.
+                        </p>
+                    </article>
+
+
+                    <article class="instruction-card">
+                        <span class="instruction-number">06</span>
+                        <span class="instruction-icon">🎵</span>
+                        <h3>SYNTH BEATS</h3>
+                        <p>
+                            Press M to toggle sound. The synthwave beat
+                            keeps the rhythm going.
+                        </p>
+                    </article>
+
+                </div>
+
+
+                <div class="timing-guide">
+
+                    <div class="timing-guide-title">
+                        TIMING WINDOWS
+                    </div>
+
+                    <div class="timing-guide-items">
+
+                        <div class="timing-item timing-perfect">
+                            <span class="timing-dot"></span>
+                            <strong>PERFECT</strong>
+                            <span>Maximum Score</span>
+                        </div>
+
+                        <div class="timing-item timing-good">
+                            <span class="timing-dot"></span>
+                            <strong>GOOD</strong>
+                            <span>Standard Score</span>
+                        </div>
+
+                        <div class="timing-item timing-miss">
+                            <span class="timing-dot"></span>
+                            <strong>MISS</strong>
+                            <span>Lose a Life</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    id="close-how-to-play-action"
+                    class="primary-button"
+                    type="button"
+                    aria-label="Close How To Play"
+                >
+                    GOT IT
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ========================================================
+             SCREEN: ACHIEVEMENTS MODAL
+             ======================================================== -->
+        <section
+            id="achievements-modal"
+            class="modal-screen"
+            aria-labelledby="achievements-title"
+            hidden
+        >
+
+            <div
+                class="modal-panel achievements-panel"
+                role="dialog"
+                aria-modal="true"
+            >
+
+                <button
+                    id="close-achievements"
+                    class="modal-close"
+                    type="button"
+                    aria-label="Close Achievements"
+                >
+                    ×
+                </button>
+
+                <p class="modal-kicker">NEON PULSE // RECORDS</p>
+
+                <h2 id="achievements-title">
+                    ACHIEVEMENTS
+                </h2>
+
+
+                <div id="achievements-list" class="achievements-list">
+
+                    <p class="achievements-loading">
+                        Loading achievements...
+                    </p>
+
+                </div>
+
+
+                <button
+                    id="close-achievements-action"
+                    class="primary-button"
+                    type="button"
+                    aria-label="Close Achievements"
+                >
+                    CLOSE
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ========================================================
+             SCREEN: GAME OVER
+             ======================================================== -->
+        <section
+            id="game-over"
+            class="screen overlay-screen game-over-screen"
+            aria-labelledby="game-over-title"
+            role="dialog"
+            aria-modal="true"
+            hidden
+        >
+
+            <div class="game-over-panel">
+
+                <div
+                    id="game-over-badge"
+                    class="result-badge"
+                    aria-hidden="true"
+                >
+                    ★
+                </div>
+
+                <p class="overlay-kicker">RUN COMPLETE</p>
+
+                <h2 id="game-over-title">
+                    GAME OVER
+                </h2>
+
+                <p
+                    id="game-over-message"
+                    class="game-over-message"
+                >
+                    The pulse has ended.
+                </p>
+
+
+                <!-- Final Score -->
+                <div class="final-score-section">
+
+                    <span class="final-score-label">
+                        FINAL SCORE
+                    </span>
+
+                    <strong
+                        id="final-score"
+                        class="final-score"
+                    >
+                        0
+                    </strong>
+
+                </div>
+
+
+                <!-- Result Statistics -->
+                <div class="result-stats">
+
+                    <div class="result-stat">
+                        <span class="result-stat-label">
+                            MAX COMBO
+                        </span>
+                        <strong id="final-combo">0</strong>
+                    </div>
+
+                    <div class="result-stat">
+                        <span class="result-stat-label">
+                            ACCURACY
+                        </span>
+                        <strong id="final-accuracy">0%</strong>
+                    </div>
+
+                    <div class="result-stat">
+                        <span class="result-stat-label">
+                            TIME
+                        </span>
+                        <strong id="final-time">00:00</strong>
+                    </div>
+
+                    <div class="result-stat">
+                        <span class="result-stat-label">
+                            DIFFICULTY
+                        </span>
+                        <strong id="final-difficulty">MEDIUM</strong>
+                    </div>
+
+                </div>
+
+
+                <!-- Rating -->
+                <div
+                    id="rating-section"
+                    class="rating-section"
+                >
+
+                    <span class="rating-label">
+                        PERFORMANCE RATING
+                    </span>
+
+                    <div
+                        id="rating"
+                        class="rating-value"
+                        aria-label="Performance rating"
+                    >
+                        D
+                    </div>
+
+                </div>
+
+
+                <!-- XP Reward -->
+                <div class="xp-reward">
+
+                    <div class="xp-reward-header">
+                        <span>XP EARNED</span>
+                        <strong id="xp-earned">+0 XP</strong>
+                    </div>
+
+                    <div class="xp-reward-track">
+                        <div
+                            id="xp-reward-fill"
+                            class="xp-reward-fill"
+                        ></div>
+                    </div>
+
+                </div>
+
+
+                <!-- New Achievement Notification -->
+                <div
+                    id="achievement-unlocked"
+                    class="achievement-unlocked"
+                    hidden
+                >
+                    <span class="achievement-unlocked-icon" aria-hidden="true">
+                        🏆
+                    </span>
+                    <span class="achievement-unlocked-text">
+                        ACHIEVEMENT UNLOCKED!
+                    </span>
+                    <strong id="achievement-unlocked-name">
+                        Achievement Name
+                    </strong>
+                </div>
+
+
+                <!-- Game Over Actions -->
+                <div class="game-over-actions">
+
+                    <button
+                        id="play-again"
+                        class="primary-button"
+                        type="button"
+                        aria-label="Play again"
+                    >
+                        <span aria-hidden="true">↻</span>
+                        PLAY AGAIN
+                    </button>
+
+                    <button
+                        id="game-over-menu"
+                        class="secondary-button"
+                        type="button"
+                        aria-label="Back to main menu"
+                    >
+                        ← BACK TO MENU
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ========================================================
+             LEVEL UP NOTIFICATION
+             ======================================================== -->
+        <div
+            id="level-up-notification"
+            class="level-up-notification"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            hidden
+        >
+
+            <span class="level-up-icon" aria-hidden="true">
+                ⚡
+            </span>
+
+            <div class="level-up-copy">
+                <span class="level-up-label">
+                    LEVEL UP
+                </span>
+
+                <strong id="level-up-value">
+                    LEVEL 2
+                </strong>
+            </div>
+
+        </div>
+
+
+        <!-- ========================================================
+             ACHIEVEMENT TOAST NOTIFICATION
+             ======================================================== -->
+        <div
+            id="achievement-toast"
+            class="achievement-toast"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            hidden
+        >
+
+            <span class="achievement-toast-icon" aria-hidden="true">
+                🏆
+            </span>
+
+            <div class="achievement-toast-copy">
+                <span class="achievement-toast-label">
+                    ACHIEVEMENT UNLOCKED
+                </span>
+
+                <strong id="achievement-toast-name">
+                    Achievement Name
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+    <!-- End of #app -->
+
+
+    <!-- ============================================================
+         JAVASCRIPT
+         Loaded at the bottom so the document structure is already
+         available when script.js initializes.
+         ============================================================ -->
+    <script src="script.js"></script>
+
+</body>
+</html>
